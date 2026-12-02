@@ -1,0 +1,7 @@
+{
+  "appId": "com.neuralcalc.cyberpunk",
+  "appName": "Cyberpunk 2077 Calc",
+  "webDir": "www",
+  "backgroundColor": "#07060d",
+  "plugins": { "CapacitorHttp": { "enabled": true } }
+}
