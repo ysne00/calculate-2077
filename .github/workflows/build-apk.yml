@@ -45,12 +45,8 @@ jobs:
               fg.save(f"{res}/mipmap-{d}/ic_launcher_foreground.png")
           open(f"{res}/values/ic_launcher_background.xml", "w").write('<?xml version="1.0" encoding="utf-8"?>\n<resources>\n    <color name="ic_launcher_background">#07060D</color>\n</resources>\n')
           PY
-      - name: Add camera permission
-        run: |
-          sed -i 's#</manifest>#    <uses-permission android:name="android.permission.CAMERA" />\n</manifest>#' android/app/src/main/AndroidManifest.xml
-      - name: Fullscreen theme
-        run: |
-          sed -i 's#<item name="windowNoTitle">true</item>#<item name="windowNoTitle">true</item><item name="android:windowFullscreen">true</item><item name="android:windowLayoutInDisplayCutoutMode">shortEdges</item>#' android/app/src/main/res/values/styles.xml
+      - name: Android tweaks
+        run: bash patch-android.sh
       - run: npx cap sync android
       - name: Build debug APK
         working-directory: android
