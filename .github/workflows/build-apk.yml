@@ -28,15 +28,23 @@ jobs:
           curl -fsSL -o www/ocr/eng.traineddata.gz https://github.com/naptha/tessdata/raw/gh-pages/4.0.0_fast/eng.traineddata.gz || true
       - run: npx cap add android
       - name: App icon
+        continue-on-error: true
         run: |
-          RES=android/app/src/main/res
-          for p in "mdpi 48 108" "hdpi 72 162" "xhdpi 96 216" "xxhdpi 144 324" "xxxhdpi 192 432"; do
-            set -- $p
-            convert icon.png -resize ${2}x${2} $RES/mipmap-$1/ic_launcher.png
-            convert icon.png -resize ${2}x${2} $RES/mipmap-$1/ic_launcher_round.png
-            convert icon.png -resize $(( $3 * 66 / 100 ))x$(( $3 * 66 / 100 )) -background none -gravity center -extent ${3}x${3} $RES/mipmap-$1/ic_launcher_foreground.png
-          done
-          printf '<?xml version="1.0" encoding="utf-8"?>\n<resources>\n    <color name="ic_launcher_background">#07060D</color>\n</resources>\n' > $RES/values/ic_launcher_background.xml
+          python3 -m pip install pillow
+          python3 - <<'PY'
+          from PIL import Image
+          im = Image.open("icon.png").convert("RGB")
+          res = "android/app/src/main/res"
+          for d, s, f in [("mdpi", 48, 108), ("hdpi", 72, 162), ("xhdpi", 96, 216), ("xxhdpi", 144, 324), ("xxxhdpi", 192, 432)]:
+              small = im.resize((s, s), Image.LANCZOS)
+              small.save(f"{res}/mipmap-{d}/ic_launcher.png")
+              small.save(f"{res}/mipmap-{d}/ic_launcher_round.png")
+              k = int(f * 0.66)
+              fg = Image.new("RGBA", (f, f), (0, 0, 0, 0))
+              fg.paste(im.resize((k, k), Image.LANCZOS).convert("RGBA"), ((f - k) // 2, (f - k) // 2))
+              fg.save(f"{res}/mipmap-{d}/ic_launcher_foreground.png")
+          open(f"{res}/values/ic_launcher_background.xml", "w").write('<?xml version="1.0" encoding="utf-8"?>\n<resources>\n    <color name="ic_launcher_background">#07060D</color>\n</resources>\n')
+          PY
       - name: Add camera permission
         run: |
           sed -i 's#</manifest>#    <uses-permission android:name="android.permission.CAMERA" />\n</manifest>#' android/app/src/main/AndroidManifest.xml
