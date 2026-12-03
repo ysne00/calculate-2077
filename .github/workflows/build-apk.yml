@@ -29,9 +29,14 @@ jobs:
       - run: npx cap add android
       - name: App icon
         run: |
-          mkdir -p assets
-          cp icon.png assets/icon-only.png
-          npx -y @capacitor/assets generate --android --iconBackgroundColor '#16181b' --iconBackgroundColorDark '#16181b'
+          RES=android/app/src/main/res
+          for p in "mdpi 48 108" "hdpi 72 162" "xhdpi 96 216" "xxhdpi 144 324" "xxxhdpi 192 432"; do
+            set -- $p
+            convert icon.png -resize ${2}x${2} $RES/mipmap-$1/ic_launcher.png
+            convert icon.png -resize ${2}x${2} $RES/mipmap-$1/ic_launcher_round.png
+            convert icon.png -resize $(( $3 * 66 / 100 ))x$(( $3 * 66 / 100 )) -background none -gravity center -extent ${3}x${3} $RES/mipmap-$1/ic_launcher_foreground.png
+          done
+          printf '<?xml version="1.0" encoding="utf-8"?>\n<resources>\n    <color name="ic_launcher_background">#07060D</color>\n</resources>\n' > $RES/values/ic_launcher_background.xml
       - name: Add camera permission
         run: |
           sed -i 's#</manifest>#    <uses-permission android:name="android.permission.CAMERA" />\n</manifest>#' android/app/src/main/AndroidManifest.xml
