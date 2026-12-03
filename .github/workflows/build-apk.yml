@@ -27,9 +27,17 @@ jobs:
           cp node_modules/tesseract.js-core/tesseract-core*.wasm www/ocr/ || true
           curl -fsSL -o www/ocr/eng.traineddata.gz https://github.com/naptha/tessdata/raw/gh-pages/4.0.0_fast/eng.traineddata.gz || true
       - run: npx cap add android
+      - name: App icon
+        run: |
+          mkdir -p assets
+          cp icon.png assets/icon-only.png
+          npx -y @capacitor/assets generate --android --iconBackgroundColor '#16181b' --iconBackgroundColorDark '#16181b'
       - name: Add camera permission
         run: |
           sed -i 's#</manifest>#    <uses-permission android:name="android.permission.CAMERA" />\n</manifest>#' android/app/src/main/AndroidManifest.xml
+      - name: Fullscreen theme
+        run: |
+          sed -i 's#<item name="windowNoTitle">true</item>#<item name="windowNoTitle">true</item><item name="android:windowFullscreen">true</item><item name="android:windowLayoutInDisplayCutoutMode">shortEdges</item>#' android/app/src/main/res/values/styles.xml
       - run: npx cap sync android
       - name: Build debug APK
         working-directory: android
